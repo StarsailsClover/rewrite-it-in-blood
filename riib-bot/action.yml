@@ -46,6 +46,22 @@ runs:
           python3 "$GITHUB_ACTION_PATH/riib_bot.py" apply "${ARGS[@]}" --dry-run || true
         fi
 
+    # Compose the PR body while the working tree is still un-rewritten: `body`
+    # reports the pending rewrite (files + changed lines), so it would report
+    # "(nothing), 0 line(s)" if called after Apply.
+    - name: Compose the rewrite PR body
+      if: ${{ steps.detect.outputs.found == 'true' && inputs.dry-run != 'true' }}
+      shell: bash
+      env:
+        RIIB_PATHS: ${{ inputs.paths }}
+        RIIB_ALL_MD: ${{ inputs.all-md }}
+      run: |
+        set -euo pipefail
+        ARGS=(--repo "$GITHUB_WORKSPACE" --paths "$RIIB_PATHS")
+        if [ "$RIIB_ALL_MD" = "true" ]; then ARGS+=(--all-md); fi
+        python3 "$GITHUB_ACTION_PATH/riib_bot.py" body "${ARGS[@]}" > "$RUNNER_TEMP/riib-pr-body.md"
+        cat "$RUNNER_TEMP/riib-pr-body.md"
+
     - name: Apply the rewrite
       if: ${{ steps.detect.outputs.found == 'true' && inputs.dry-run != 'true' }}
       shell: bash
@@ -78,5 +94,4 @@ runs:
         git add -A
         git commit -m "Rewrite it in Blood (docs only, 0 lines of code)"
         git push origin "$BRANCH"
-        python3 "$GITHUB_ACTION_PATH/riib_bot.py" body --repo "$GITHUB_WORKSPACE" --paths "$RIIB_PATHS" > /tmp/riib-pr-body.md
-        gh pr create --title "Rewrite it in Blood" --body-file /tmp/riib-pr-body.md --head "$BRANCH"
+        gh pr create --title "Rewrite it in Blood" --body-file "$RUNNER_TEMP/riib-pr-body.md" --head "$BRANCH"
