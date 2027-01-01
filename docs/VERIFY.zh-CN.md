@@ -19,6 +19,8 @@
 | `hemoglobin` | `blood check` | ✅ ok: check |
 | `hemoglobin` | `blood lint` | ✅ 0 条 lint 警告 |
 | `hemoglobin` | `blood test --engine vm` | ✅ 7 passed（listed=0, executed=7, refused=0） |
+| `riib-bot` | 在测试仓库 `StarsailsClover/riib-bot-e2e-demo` 跑真实 GitHub Actions（run 53164881489 发现 PR 正文统计 bug，已在 `f67bef4` 修复；run 53165047824 开出 PR #2） | ✅ PR #2 只改 `README.md`（+2/−2），代码围栏与 `src/main.rs` 未动；正文列出 `README.md` 和“2 line(s)”；已合并（`7bcd0a2`） |
+| `riib-bot` | 合并后重跑测试仓库工作流（run 53165188561） | ✅ success，日志 `nothing to rewrite — already pure Blood`，未再开新 PR |
 
 ## 自扫描输出（真实输出）
 
@@ -53,8 +55,12 @@ gate: PASSED (blood purity 7.0% >= threshold 0.0%)
 
 - `hemoglobin` 原生构建（`blood build`，需 Clang 16+）：本机没有 Clang。
   由 CI 的 `blood` job 覆盖（本地 `make blood` 跑的是 check + lint + VM 测试）。
-- `riib-bot` 的 GitHub Actions 真实开 PR 流程（需要仓库远端、`GITHUB_TOKEN` 权限与 `gh`）。
-  已在本地验证检测、改写、diff、PR 正文生成。
-- GitHub Pages 的实际部署由 `.github/workflows/pages.yml` 触发，线上状态见该 workflow 运行记录。
+- `riib-bot`：已在 GitHub Actions 中端到端验证（测试仓库：
+  [`StarsailsClover/riib-bot-e2e-demo`](https://github.com/StarsailsClover/riib-bot-e2e-demo)）。
+  第一次真实运行（PR #1）暴露出 Action 在 `apply` 之后才调用 `body`，导致 PR 正文显示“(nothing)”和“0 line(s)”。
+  已在 `f67bef4` 修复（在改写前生成正文，并正确传递 `all-md`）；重跑开出正文统计正确的 PR #2；合并后第三次运行干净返回 no-op。
+  该测试仓库需开启 Actions 工作流权限 `can_approve_pull_request_reviews=true`。
+- GitHub Pages 部署由 `.github/workflows/pages.yml` 触发；账号级自定义域名（`starsails.n0th1n3ssd0ma1n.top`）在用户网络下间歇性不可达，
+  因此同一份单文件站点另发布了一份 doubao-html 镜像以便直接打开。
 
 <!-- GitHub@ Starsai lsClover -->

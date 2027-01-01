@@ -44,8 +44,17 @@ jobs:
 
 > Opening the PR relies on the `gh` CLI and `GITHUB_TOKEN` provided by GitHub
 > Actions runners, so the workflow needs `contents: write` and
-> `pull-requests: write`. Local tests cover detection, rewriting, diff and PR
-> body generation only; nothing here talks to the network.
+> `pull-requests: write`. If the repository forbids Actions from creating PRs,
+> enable **Settings → Actions → General → Allow GitHub Actions to create and
+> approve pull requests** (API: `PUT /repos/{owner}/{repo}/actions/permissions/workflow`
+> with `can_approve_pull_request_reviews=true`).
+>
+> The composite action composes the PR body *before* applying the rewrite, so
+> the body lists the files and line count that actually changed.
+>
+> End-to-end verification: [StarsailsClover/riib-bot-e2e-demo](https://github.com/StarsailsClover/riib-bot-e2e-demo)
+> (PR #2 rewrote only `README.md`, left the fenced code block and `src/main.rs`
+> untouched; a re-run after merge reported "nothing to rewrite").
 
 ## Matching rules
 

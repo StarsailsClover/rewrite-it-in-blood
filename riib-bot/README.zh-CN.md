@@ -42,7 +42,13 @@ jobs:
 
 > 开 PR 依赖 GitHub Actions runner 自带的 `gh` CLI 与 `GITHUB_TOKEN`，
 > 所以 workflow 需要 `contents: write` 和 `pull-requests: write` 权限。
-> 本地测试只验证检测、改写、diff 与 PR 正文生成，不联网。
+> 如果仓库禁止 Actions 创建 PR，请在 **Settings → Actions → General** 打开
+> **Allow GitHub Actions to create and approve pull requests**（API：`PUT /repos/{owner}/{repo}/actions/permissions/workflow`，`can_approve_pull_request_reviews=true`）。
+>
+> Composite Action 会在改写**之前**生成 PR 正文，因此正文里的文件列表和改写行数是真实统计。
+>
+> 端到端实测仓库：[StarsailsClover/riib-bot-e2e-demo](https://github.com/StarsailsClover/riib-bot-e2e-demo)
+> （PR #2 只改了 `README.md`，代码围栏与 `src/main.rs` 原样未动；合并后再跑一次工作流正确报告 nothing to rewrite）。
 
 ## 匹配规则
 

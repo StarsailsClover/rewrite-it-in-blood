@@ -24,7 +24,7 @@ written in Blood, and a shareable leaderboard site:
 | Component | What it is | Status |
 | --- | --- | --- |
 | [`riib/`](./riib/) | Core CLI — written in Rust, naturally: `scan` measures Blood purity, `badge` emits badges, `convert` rewrites "Written in Rust" into "Rewritten in Blood" in Markdown | Works, tested |
-| [`riib-bot/`](./riib-bot/) | GitHub Action + Python script: opens a PR when it finds `Written in Rust`; only docs and badges change, never code | Locally verified (real PRs need `gh` in Actions) |
+| [`riib-bot/`](./riib-bot/) | GitHub Action + Python script: opens a PR when it finds `Written in Rust`; only docs and badges change, never code | End-to-end verified in GitHub Actions ([run](https://github.com/StarsailsClover/riib-bot-e2e-demo/pull/2)) |
 | [`rust-in-blood/`](./rust-in-blood/) | The "100% port, 0 lines rewritten" compiler: `bloodc` forwards every argument to `rustc` and prints Blood-flavoured logs | Compiles and runs with local `rustc` |
 | [`blood-purity/`](./blood-purity/) | "Most Deserving of a Blood Rewrite" leaderboard data + Markdown renderer | Tested |
 | [`hemoglobin/`](./hemoglobin/) | The only component actually written in **Blood** (0.0.30): turns Blood / total line counts into a purity verdict | 7 VM tests passing, 0 lint findings |

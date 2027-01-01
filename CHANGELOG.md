@@ -7,6 +7,21 @@ and this project adheres to the BC version scheme (`v{Year}.{Major}-Alpha N`).
 
 ## [Unreleased]
 
+### Fixed
+
+- `riib-bot`: compose the PR body before applying the rewrite. The action used
+  to call `body` after `apply`, so every opened PR reported "(nothing)" and
+  "0 line(s) of documentation, rewritten"; the body step now also honours
+  `all-md`.
+
+### Changed
+
+- `riib-bot`: end-to-end verified in GitHub Actions with the
+  [`riib-bot-e2e-demo`](https://github.com/StarsailsClover/riib-bot-e2e-demo)
+  fixture repository: PR #2 changed only `README.md` (2 lines), kept the
+  fenced code block and `src/main.rs` untouched, and a re-run after merge
+  reported "nothing to rewrite".
+
 ## [v27.0-Alpha.2] — 2027-01-01
 
 ### Added
