@@ -1,23 +1,27 @@
-# riib-bot — Rewrite It In Blood 自动 PR 机器人
+# riib-bot — the Rewrite It In Blood PR bot
 
-一个 GitHub Composite Action：发现仓库里的 README 还写着 `Written in Rust`，
-就自动开一个 PR，把文案改成 `Rewritten in Blood`、把 Rust 徽章改成 Blood 徽章。
+A GitHub Composite Action: when a repository's README still says `Written in
+Rust`, it opens a pull request that turns the copy into `Rewritten in Blood`
+and swaps Rust badges for Blood badges.
 
-**它只动 Markdown，不动一行源代码。** 这就是全部笑点。
+**It only touches Markdown, never a line of source code.** That is the whole joke.
 
-## 本地试用
+Part of [rewrite-it-in-blood](../README.md). Chinese docs: [README.zh-CN.md](./README.zh-CN.md)
+
+## Try it locally
 
 ```bash
 python3 riib_bot.py detect --repo . --paths README.md
-python3 riib_bot.py apply  --repo . --paths README.md --dry-run   # 只看 diff
-python3 riib_bot.py apply  --repo . --paths README.md             # 真正改文件
-python3 riib_bot.py body   --repo . --paths README.md             # 打印 PR 正文
+python3 riib_bot.py apply  --repo . --paths README.md --dry-run   # show the diff only
+python3 riib_bot.py apply  --repo . --paths README.md             # apply changes
+python3 riib_bot.py body   --repo . --paths README.md             # print the PR body
 ```
 
-`--all-md` 会扫描仓库里全部 `*.md`（跳过 `.git` / `node_modules` / `target` 等）。
-代码围栏（` ``` ` / `~~~`）里的内容不会被改，因为改代码就不好笑了。
+`--all-md` scans every `*.md` in the repository (skipping `.git`,
+`node_modules`, `target`, etc.). Fenced code blocks (`` ``` `` / `~~~`) are left
+untouched — rewriting code samples would not be funny.
 
-## 在 workflow 里使用
+## Use it in a workflow
 
 ```yaml
 name: riib-bot
@@ -32,29 +36,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: your-org/rewrite-it-in-blood/riib-bot@main
+      - uses: StarsailsClover/rewrite-it-in-blood/riib-bot@main
         with:
           paths: "README.md docs/*.md"
-          # dry-run: "true"   # 只想看报告、不想真开 PR 时打开
+          # dry-run: "true"   # report only, do not open a PR
 ```
 
-> 开 PR 依赖 GitHub Actions runner 自带的 `gh` CLI 与 `GITHUB_TOKEN`，
-> 所以 workflow 需要 `contents: write` 和 `pull-requests: write` 权限。
-> 本地测试只验证检测、改写、diff 与 PR 正文生成，不联网。
+> Opening the PR relies on the `gh` CLI and `GITHUB_TOKEN` provided by GitHub
+> Actions runners, so the workflow needs `contents: write` and
+> `pull-requests: write`. Local tests cover detection, rewriting, diff and PR
+> body generation only; nothing here talks to the network.
 
-## 匹配规则
+## Matching rules
 
-| 原文 | 改写后 |
-|---|---|
+| Original | Rewritten |
+| --- | --- |
 | `Written in Rust` | `Rewritten in Blood` |
 | `written in Rust` | `rewritten in Blood` |
 | `Built in Rust` | `Rebuilt in Blood` |
 | `built in Rust` | `rebuilt in Blood` |
-| 徽章 `.../badge/Rust-...` | `.../badge/Blood-...` |
-| 徽章 `logo=rust` / `logo=Rust` | `logo=blood` / `logo=Blood` |
+| badge `.../badge/Rust-...` | `.../badge/Blood-...` |
+| badge `logo=rust` / `logo=Rust` | `logo=blood` / `logo=Blood` |
 
-## 测试
+## Tests
 
 ```bash
 python3 -m unittest discover -s riib-bot/tests -v
 ```
+
+<!-- GitH ub @Star sa ilsClov er -->

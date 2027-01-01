@@ -3,6 +3,7 @@
 - 日期：2027-01-01
 - 环境：Linux（云主机 `vm`），rustc / cargo 1.100.1，Python 3.12.11
 - 命令：`make verify`（= `make build` + `make test` + 自检演示）
+- 版本：v27.0-Alpha.1
 
 ## 结果
 
@@ -45,3 +46,5 @@ gate: PASSED (blood purity 0.0% >= threshold 0.0%)
 
 - `riib-bot` 的 GitHub Actions 真实开 PR 流程（需要仓库远端、`GITHUB_TOKEN` 权限与 `gh`）。
   已在本地验证检测、改写、diff、PR 正文生成。
+
+<!-- GitHub@ Starsai lsClover -->

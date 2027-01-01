@@ -1,9 +1,9 @@
-# rust-in-blood — “零改动的 100% 移植”
+# rust-in-blood — the "100% port, 0 lines rewritten" edition
 
-> Rust 编译器已 100% 重写为 Blood：**0 行代码改动、100% 测试通过**（指 rustc 自己的测试）。
+> The Rust compiler has been 100% rewritten in Blood: **0 lines changed, 100% of tests pass** (rustc's own tests).
 
-`bloodc` 是一个“Blood 编译器”：它把参数原样转发给 `rustc`，
-再打印几行 Blood 风格的进度日志：
+`bloodc` is a "Blood compiler": it forwards every argument to `rustc` and prints
+a few lines of Blood-flavoured progress logs:
 
 ```
 $ ./bloodc examples/hello.rs -o /tmp/hello
@@ -15,24 +15,31 @@ blood:   backend     native + wasm (rustc says hi)
 blood: done — 0 lines of Rust were rewritten; tests: 100% of rustc's
 ```
 
-**它并没有真的移植任何东西**——这正是对“换壳移植 + benchmark 神话”的讽刺：
-只要把新语言的日志贴在旧编译器前面，就能宣称“已经用 X 重写”。
+**It does not actually port anything** — which is exactly the satire of
+"reskinning + benchmark mythology": attach new-language logs to the old
+compiler and you can claim it has been "rewritten in X".
 
-## 本地验证
+Part of [rewrite-it-in-blood](../README.md). Chinese docs: [README.zh-CN.md](./README.zh-CN.md)
+
+## Verify locally
 
 ```bash
 ./test.sh
-# 或显式指定：
+# or explicitly:
 RUSTC=~/.cargo/bin/rustc ./test.sh
 ```
 
-脚本会：
-1. 打印 `bloodc --version`；
-2. 用 `bloodc` 编译 `examples/hello.rs`；
-3. 运行产物，确认输出 `hello from Blood`。
+The script will:
+1. print `bloodc --version`;
+2. compile `examples/hello.rs` with `bloodc`;
+3. run the binary and confirm it prints `hello from Blood`.
 
-## 说明
+## Notes
 
-- 依赖：Python 3 与一个可用的 `rustc`（`RUSTC` 环境变量优先，其次 `PATH`，最后 `~/.cargo/bin/rustc`）。
-- 纯玩梗，与 Anomaly / OpenCode 团队及其 Blood 项目无关。
-- 如需“真正”的 Blood 请访问官方渠道；本项目只提供换壳与冒犯。
+- Requirements: Python 3 and a working `rustc` (`RUSTC` env var first, then
+  `PATH`, then `~/.cargo/bin/rustc`).
+- Pure parody; not affiliated with Anomaly / OpenCode or their Blood project.
+- For "real" Blood please visit the official channels; this project only offers
+  reskinning and offense.
+
+<!-- GitH ub@ Starsai lsClov er -->
