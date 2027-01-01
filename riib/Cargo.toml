@@ -1,6 +1,6 @@
 [package]
 name = "riib"
-version = "27.0.0-alpha.1"
+version = "27.0.0-alpha.2"
 edition = "2021"
 description = "RIIB — Rewrite It In Blood: a Blood purity scanner for projects that have not been rewritten yet"
 authors = ["StarsailsClover"]

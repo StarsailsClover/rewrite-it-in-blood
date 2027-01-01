@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>把一切重写成 Blood · Rewrite It In Blood</title>
+<meta name="description" content="Rewrite It In Blood（RIIB）—— 一个嘲讽“用 Rust 重写一切”的恶搞项目：最该被 Blood 重写榜、Blood 纯度检测仪、宣言与军火库。零行源代码受害。">
+<meta name="theme-color" content="#a3121a">
+<meta property="og:title" content="把一切重写成 Blood · Rewrite It In Blood">
+<meta property="og:description" content="Rust 只是一个阶段。每一次重写，都配得上第二次重写。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a3121a'/%3E%3Cpath d='M32 13C32 13 18 30 18 41a14 14 0 0 0 28 0C46 30 32 13 32 13Z' fill='%23f6efe3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('riib-theme');
+      if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
+    } catch (e) {}
+  })();
+</script>
+<style>
+/* ===== Tokens ===== */
+:root {
+  color-scheme: light;
+  --paper: #f3ede2;
+  --paper-2: #eae1d1;
+  --card: #faf6ee;
+  --ink: #18100e;
+  --muted: #6a5b52;
+  --line: #cdbfa9;
+  --line-strong: #18100e;
+  --blood: #a3121a;
+  --blood-hover: #820d14;
+  --blood-soft: #f0d6d2;
+  --blood-wash: rgba(163, 18, 26, .07);
+  --gold: #7d5b14;
+  --gold-soft: #f1e3be;
+  --focus: #0b57d0;
+  --shadow: 0 1px 0 rgba(24, 16, 14, .08), 0 18px 40px -28px rgba(24, 16, 14, .35);
+  --grain: repeating-linear-gradient(0deg, rgba(24, 16, 14, .018) 0 1px, transparent 1px 3px);
+  --font-serif: "Noto Serif SC", "Songti SC", STSong, "SimSun", Georgia, "Times New Roman", serif;
+  --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --r-sm: 3px;
+  --r-md: 6px;
+  --r-lg: 10px;
+  --gutter: 24px;
+  --pad: clamp(20px, 4vw, 48px);
+  --section-y: clamp(64px, 9vw, 120px);
+  --wrap: 1200px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #110b0b;
+    --paper-2: #1a1211;
+    --card: #1b1312;
+    --ink: #f2e8dd;
+    --muted: #b7a59a;
+    --line: #3d2b27;
+    --line-strong: #f2e8dd;
+    --blood: #e65058;
+    --blood-hover: #ff6d74;
+    --blood-soft: #3c1518;
+    --blood-wash: rgba(230, 80, 88, .09);
+    --gold: #d8b262;
+    --gold-soft: #33270f;
+    --focus: #8ab4ff;
+    --shadow: 0 1px 0 rgba(0, 0, 0, .5), 0 24px 48px -28px rgba(0, 0, 0, .8);
+    --grain: repeating-linear-gradient(0deg, rgba(242, 232, 221, .02) 0 1px, transparent 1px 3px);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #110b0b;
+  --paper-2: #1a1211;
+  --card: #1b1312;
+  --ink: #f2e8dd;
+  --muted: #b7a59a;
+  --line: #3d2b27;
+  --line-strong: #f2e8dd;
+  --blood: #e65058;
+  --blood-hover: #ff6d74;
+  --blood-soft: #3c1518;
+  --blood-wash: rgba(230, 80, 88, .09);
+  --gold: #d8b262;
+  --gold-soft: #33270f;
+  --focus: #8ab4ff;
+  --shadow: 0 1px 0 rgba(0, 0, 0, .5), 0 24px 48px -28px rgba(0, 0, 0, .8);
+  --grain: repeating-linear-gradient(0deg, rgba(242, 232, 221, .02) 0 1px, transparent 1px 3px);
+}
+
+/* ===== Base ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 104px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  background-image: var(--grain);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+::selection { background: var(--blood); color: #fff; }
+h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 900; line-height: 1.15; margin: 0; letter-spacing: -.01em; }
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+img, svg { display: block; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+.skip-link {
+  position: absolute; left: 16px; top: -64px; z-index: 100;
+  background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: var(--r-sm);
+  font-weight: 700; text-decoration: none; transition: top .15s ease;
+}
+.skip-link:focus { top: 12px; }
+.wrap { width: min(var(--wrap), 100% - 2 * var(--pad)); margin-inline: auto; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+.mono { font-family: var(--font-mono); }
+.blood { color: var(--blood); }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--blood);
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 20px; border-radius: var(--r-sm);
+  border: 1.5px solid var(--line-strong); background: transparent; color: var(--ink);
+  font-weight: 700; font-size: 15px; line-height: 1.4; text-decoration: none;
+  transition: transform .15s ease, background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.btn:hover { background: var(--ink); color: var(--paper); }
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: var(--blood); border-color: var(--blood); color: #fff; }
+.btn--primary:hover { background: var(--blood-hover); border-color: var(--blood-hover); color: #fff; }
+.btn--ghost { border-color: var(--line); }
+.btn--sm { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0; border-radius: var(--r-sm);
+  border: 1.5px solid var(--line); background: transparent; color: var(--ink);
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.icon-btn:hover { border-color: var(--line-strong); background: var(--blood-wash); }
+.icon-btn svg { width: 20px; height: 20px; }
+:root[data-theme="dark"] .icon-sun, :root:not([data-theme="light"]) .icon-sun { display: none; }
+:root[data-theme="dark"] .icon-moon, :root:not([data-theme="light"]) .icon-moon { display: block; }
+.icon-sun { display: block; }
+.icon-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .icon-sun { display: none; }
+  :root:not([data-theme="light"]) .icon-moon { display: block; }
+}
+:root[data-theme="light"] .icon-sun { display: block; }
+:root[data-theme="light"] .icon-moon { display: none; }
+
+/* ===== Header ===== */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+@supports not (background: color-mix(in srgb, red 50%, blue)) {
+  .site-header { background: var(--paper); }
+}
+.header-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--font-serif); font-weight: 900; font-size: 20px; letter-spacing: -.01em; }
+.brand-mark { width: 36px; height: 36px; flex: none; border-radius: var(--r-sm); background: var(--blood); display: grid; place-items: center; }
+.brand-mark svg { width: 20px; height: 20px; }
+.brand small { font-family: var(--font-mono); font-weight: 600; font-size: 11px; letter-spacing: .12em; color: var(--muted); display: block; line-height: 1; margin-top: 3px; }
+.brand-name { display: flex; flex-direction: column; line-height: 1.05; }
+.site-nav { display: flex; align-items: center; gap: 4px; }
+.site-nav a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px;
+  font-size: 14px; font-weight: 500; text-decoration: none; color: var(--muted);
+  border-bottom: 2px solid transparent; transition: color .15s ease, border-color .15s ease;
+}
+.site-nav a:hover { color: var(--ink); }
+.site-nav a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--blood); font-weight: 700; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.header-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; font-size: 14px; font-weight: 500; text-decoration: none; color: var(--ink); border-radius: var(--r-sm); }
+.header-link:hover { color: var(--blood); }
+.header-link svg { width: 16px; height: 16px; }
+@media (max-width: 960px) {
+  .site-nav { display: none; }
+}
+@media (max-width: 520px) {
+  .header-link span { display: none; }
+  .brand small { display: none; }
+}
+
+/* ===== Ticker ===== */
+.ticker { overflow: hidden; border-bottom: 1px solid var(--line); background: var(--ink); color: var(--paper); }
+.ticker-track { display: flex; width: max-content; animation: ticker 44s linear infinite; }
+.ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
+.ticker-group { display: flex; align-items: center; gap: 0; padding: 8px 0; font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: .12em; white-space: nowrap; }
+.ticker-group span { padding: 0 18px; }
+.ticker-group i { color: var(--blood); font-style: normal; }
+:root[data-theme="dark"] .ticker-group i { color: #ff7b81; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ===== Hero ===== */
+.hero { padding-block: clamp(48px, 7vw, 104px) var(--section-y); position: relative; }
+.hero-copy { grid-column: 1 / span 7; align-self: center; }
+.hero h1 {
+  font-size: clamp(2.75rem, 6.4vw, 5.6rem);
+  letter-spacing: -.02em; line-height: 1.04; margin: 16px 0 24px;
+  text-wrap: balance;
+}
+.hero h1 .underline {
+  background-image: linear-gradient(var(--blood), var(--blood));
+  background-repeat: no-repeat; background-position: 0 92%; background-size: 100% .08em;
+  padding-bottom: .04em;
+}
+.hero-lead { font-size: clamp(1rem, 1.4vw, 1.2rem); color: var(--muted); max-width: 34em; margin-bottom: 32px; }
+.hero-lead strong { color: var(--ink); font-weight: 700; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
+.hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); max-width: 34em; }
+.hero-stats div { padding: 16px 16px 0 0; }
+.hero-stats div + div { padding-left: 16px; border-left: 1px solid var(--line); }
+.hero-stats dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+.hero-stats dd { margin: 4px 0 0; font-family: var(--font-serif); font-weight: 900; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.1; }
+.hero-stats small { display: block; font-family: var(--font-sans); font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+
+/* Certificate card */
+.cert-wrap { grid-column: 9 / span 4; align-self: center; position: relative; }
+.cert {
+  position: relative; background: var(--card); border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-sm); padding: 28px 26px 20px; box-shadow: var(--shadow);
+  transform: rotate(1.2deg);
+}
+.cert::before {
+  content: ""; position: absolute; inset: 6px; border: 1px solid var(--line); pointer-events: none;
+}
+.cert-kicker { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.cert h2 { font-size: clamp(1.7rem, 2.8vw, 2.3rem); margin: 20px 0 4px; letter-spacing: .04em; }
+.cert-sub { font-family: var(--font-serif); font-weight: 600; color: var(--blood); font-size: 14px; letter-spacing: .08em; margin-bottom: 18px; }
+.cert dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 13.5px; line-height: 1.55; }
+.cert dt { color: var(--muted); white-space: nowrap; }
+.cert dd { margin: 0; font-weight: 500; }
+.cert-foot { margin-top: 20px; padding-top: 12px; border-top: 1px dashed var(--line); display: flex; justify-content: space-between; align-items: end; gap: 12px; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); letter-spacing: .04em; }
+.stamp { width: 104px; height: 104px; flex: none; color: var(--blood); transform: rotate(-11deg); opacity: .92; margin: -18px -6px -10px 0; }
+.stamp text { font-family: var(--font-mono); font-size: 10.2px; font-weight: 600; letter-spacing: .18em; fill: currentColor; }
+.stamp .stamp-drop { fill: currentColor; }
+@media (max-width: 960px) {
+  .hero-copy { grid-column: 1 / -1; }
+  .cert-wrap { grid-column: 3 / span 8; margin-top: 40px; }
+}
+@media (max-width: 640px) {
+  .cert-wrap { grid-column: 1 / -1; }
+  .hero-stats dd small { font-size: 11px; }
+}
+
+/* ===== Section frame ===== */
+.section { padding-block: var(--section-y); border-top: 1px solid var(--line); }
+.section-head { grid-column: 1 / -1; display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: clamp(32px, 5vw, 56px); }
+.section-head .head-main { max-width: 46em; }
+.section-head h2 { font-size: clamp(1.9rem, 4vw, 3.1rem); margin-top: 10px; letter-spacing: -.015em; }
+.section-head p { color: var(--muted); margin-top: 12px; max-width: 40em; }
+.section-index { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: .14em; color: var(--muted); white-space: nowrap; padding-bottom: 6px; }
+@media (max-width: 640px) {
+  .section-head { flex-direction: column; align-items: start; }
+}
+.tag-chip {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px;
+  border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--muted);
+  background: var(--paper); white-space: nowrap;
+}
+
+/* ===== Leaderboard ===== */
+.board { grid-column: 1 / -1; }
+.board-list { border-top: 1.5px solid var(--line-strong); }
+.rank-row {
+  display: grid; grid-template-columns: 84px minmax(0, 1fr) 216px; gap: 24px; align-items: center;
+  padding: 24px 8px; border-bottom: 1px solid var(--line);
+  position: relative; transition: background-color .18s ease;
+}
+.rank-row:hover { background: var(--blood-wash); }
+.rank-row:first-child { background: linear-gradient(90deg, var(--blood-wash), transparent 70%); }
+.rank-row:first-child:hover { background: linear-gradient(90deg, var(--blood-wash), var(--blood-wash)); }
+.rank-no { font-family: var(--font-serif); font-weight: 900; font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1; color: var(--line-strong); font-variant-numeric: tabular-nums; }
+.rank-row:first-child .rank-no { color: var(--blood); }
+.rank-main { min-width: 0; }
+.rank-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 6px; }
+.rank-head h3 { font-size: clamp(1.3rem, 2.4vw, 1.75rem); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.rank-reason { color: var(--muted); font-size: 14.5px; line-height: 1.65; max-width: 38em; }
+.rank-meta { display: flex; flex-direction: column; gap: 8px; }
+.purity-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.purity-line strong { color: var(--ink); font-size: 14px; font-weight: 600; }
+.purity-bar { height: 8px; border: 1px solid var(--line-strong); background: var(--paper); position: relative; overflow: hidden; }
+.purity-bar i { display: block; height: 100%; background: var(--blood); min-width: 0; }
+.priority-line { display: flex; align-items: baseline; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+.priority-line b { font-family: var(--font-serif); font-weight: 900; font-size: 20px; color: var(--ink); letter-spacing: 0; }
+.priority-line b .pct { font-family: var(--font-mono); font-weight: 400; font-size: 11px; color: var(--muted); margin-left: 2px; }
+@media (max-width: 820px) {
+  .rank-row { grid-template-columns: 56px minmax(0, 1fr); gap: 12px 16px; padding: 20px 4px; }
+  .rank-meta { grid-column: 2; }
+}
+.mention {
+  margin-top: 32px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px 24px; align-items: center;
+  border: 1.5px solid var(--line-strong); border-left: 6px solid var(--blood);
+  background: var(--card); padding: 24px; border-radius: var(--r-sm);
+}
+.mention-label { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .14em; color: var(--blood); writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .3em; align-self: stretch; display: flex; align-items: center; border-right: 1px solid var(--line); padding-right: 12px; }
+.mention h3 { font-size: clamp(1.25rem, 2.2vw, 1.6rem); margin-bottom: 4px; }
+.mention p { color: var(--muted); font-size: 14.5px; max-width: 40em; }
+.mention-score { text-align: right; }
+.mention-score strong { display: block; font-family: var(--font-serif); font-weight: 900; font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1; color: var(--blood); }
+.mention-score span { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+@media (max-width: 640px) {
+  .mention { grid-template-columns: minmax(0, 1fr) auto; }
+  .mention-label { display: none; }
+  .mention-score { grid-column: 2; grid-row: 1; }
+}
+.board-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 28px; }
+.decree { flex: 1 1 260px; min-height: 44px; display: flex; align-items: center; padding: 8px 14px; border-left: 2px solid var(--blood); color: var(--ink); font-size: 14px; background: var(--blood-wash); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.decree:empty { display: none; }
+.board-note { grid-column: 1 / -1; margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+
+/* ===== Purity meter ===== */
+.meter-copy { grid-column: 1 / span 5; align-self: center; }
+.meter-copy h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin-bottom: 14px; }
+.meter-copy p { color: var(--muted); margin-bottom: 16px; max-width: 30em; }
+.meter-copy p strong { color: var(--ink); }
+.formula { border: 1px solid var(--line); background: var(--card); padding: 16px 18px; border-radius: var(--r-sm); margin-bottom: 24px; }
+.formula figcaption { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; color: var(--muted); margin-bottom: 8px; }
+.formula code { font-family: var(--font-mono); font-size: 13px; line-height: 1.7; display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rules { display: grid; gap: 10px; font-size: 14px; color: var(--muted); }
+.rules li { display: flex; gap: 10px; }
+.rules li::before { content: "◆"; color: var(--blood); font-size: 10px; line-height: 2.2; flex: none; }
+
+.meter-card { grid-column: 7 / span 6; background: var(--card); border: 1.5px solid var(--line-strong); border-radius: var(--r-md); padding: clamp(20px, 3vw, 32px); box-shadow: var(--shadow); }
+.meter-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.meter-card-head h3 { font-size: 1.1rem; letter-spacing: .02em; }
+.meter-display { padding-bottom: 20px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+.meter-value { font-family: var(--font-serif); font-weight: 900; font-size: clamp(3.4rem, 8vw, 5.6rem); line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; display: flex; align-items: baseline; gap: 4px; }
+.meter-value small { font-size: .32em; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+.meter-verdict { margin-top: 12px; font-size: clamp(1rem, 1.6vw, 1.15rem); font-weight: 700; min-height: 1.7em; }
+.meter-verdict[data-tier="fail"] { color: var(--blood); }
+.meter-verdict[data-tier="pure"] { color: var(--blood); }
+.meter-verdict[data-tier="mid"] { color: var(--gold); }
+.meter-verdict[data-tier="good"] { color: var(--ink); }
+.meter-track { margin-top: 18px; height: 14px; border: 1.5px solid var(--line-strong); background: var(--paper); position: relative; overflow: hidden; }
+.meter-track > i { display: block; height: 100%; width: 0%; background: var(--blood); transition: width .35s cubic-bezier(.2, .7, .2, 1); }
+.meter-ticks { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+.meter-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+.field input[type="number"] {
+  width: 100%; min-height: 48px; padding: 8px 12px; background: var(--paper);
+  border: 1.5px solid var(--line); border-radius: var(--r-sm); font-family: var(--font-mono); font-size: 17px;
+  font-variant-numeric: tabular-nums; transition: border-color .15s ease;
+}
+.field input[type="number"]:hover { border-color: var(--muted); }
+.field input[type="number"]:focus-visible { border-color: var(--focus); }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.presets-label { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: .08em; margin-right: 2px; }
+.preset {
+  min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: transparent; font-size: 12.5px; font-weight: 500; color: var(--ink); line-height: 1.3;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.preset:hover { border-color: var(--line-strong); }
+.preset[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.meter-hint { margin-top: 16px; font-size: 12px; color: var(--muted); }
+@media (max-width: 960px) {
+  .meter-copy { grid-column: 1 / -1; margin-bottom: 8px; }
+  .meter-card { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .meter-fields { grid-template-columns: 1fr; }
+}
+
+/* ===== Manifesto ===== */
+.manifesto-lead { grid-column: 1 / -1; margin-bottom: 40px; }
+.manifesto-quote { font-family: var(--font-serif); font-weight: 900; font-size: clamp(1.7rem, 4.2vw, 3.2rem); line-height: 1.28; letter-spacing: -.01em; max-width: 18em; text-wrap: balance; }
+.manifesto-quote em { font-style: normal; color: var(--blood); }
+.manifesto-sign { display: inline-flex; align-items: center; gap: 12px; margin-top: 20px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); letter-spacing: .06em; }
+.manifesto-sign::before { content: ""; width: 36px; height: 1px; background: var(--blood); }
+.article { grid-column: span 3; padding-top: 16px; border-top: 1.5px solid var(--line-strong); }
+.article-num { font-family: var(--font-serif); font-weight: 900; font-size: 13px; color: var(--blood); letter-spacing: .12em; }
+.article h3 { font-size: 1.2rem; margin: 10px 0 8px; line-height: 1.35; }
+.article p { color: var(--muted); font-size: 14px; line-height: 1.7; }
+@media (max-width: 960px) {
+  .article { grid-column: span 6; }
+}
+@media (max-width: 560px) {
+  .article { grid-column: 1 / -1; }
+}
+
+/* ===== Tools ===== */
+.tool-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gutter); }
+.tool {
+  grid-column: span 4; display: flex; flex-direction: column; gap: 12px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: 24px; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+  position: relative;
+}
+.tool:hover { border-color: var(--line-strong); transform: translateY(-2px); box-shadow: var(--shadow); }
+.tool--feature { grid-column: span 6; }
+.tool--wide { grid-column: span 6; }
+.tool-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tool-idx { font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: .1em; }
+.tool-badge { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; padding: 3px 8px; border-radius: 999px; background: var(--blood); color: #fff; }
+.tool-badge--gold { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold); }
+.tool h3 { font-family: var(--font-mono); font-weight: 600; font-size: 1.15rem; letter-spacing: -.01em; }
+.tool h3 span { font-family: var(--font-serif); font-weight: 900; font-size: 1.3rem; letter-spacing: 0; margin-left: 8px; }
+.tool p { color: var(--muted); font-size: 14px; flex: 1; }
+.tool code, .tool .cmd { font-family: var(--font-mono); font-size: 12.5px; }
+.tool-cmd { display: flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 4px 4px 4px 12px; }
+.tool-cmd code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 6px 0; color: var(--ink); }
+.copy-btn { flex: none; min-height: 34px; padding: 4px 10px; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--card); font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--muted); transition: border-color .15s ease, color .15s ease; }
+.copy-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+.copy-btn[data-copied="true"] { color: var(--blood); border-color: var(--blood); }
+.tool-link { display: inline-flex; align-items: center; gap: 6px; align-self: start; min-height: 32px; font-size: 13px; font-weight: 700; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
+.tool-link:hover { color: var(--blood); border-color: var(--blood); }
+.tool-link svg { width: 13px; height: 13px; transition: transform .15s ease; }
+.tool-link:hover svg { transform: translate(2px, -2px); }
+@media (max-width: 960px) {
+  .tool, .tool--feature, .tool--wide { grid-column: span 6; }
+}
+@media (max-width: 640px) {
+  .tool, .tool--feature, .tool--wide { grid-column: 1 / -1; }
+}
+
+/* ===== Footer ===== */
+.site-footer { border-top: 1.5px solid var(--line-strong); padding-block: 48px 32px; }
+.footer-brand { grid-column: 1 / span 5; }
+.footer-brand .brand { margin-bottom: 14px; }
+.footer-brand p { color: var(--muted); font-size: 14px; max-width: 26em; }
+.footer-col { grid-column: span 2; }
+.footer-col:nth-of-type(2) { grid-column: 7 / span 2; }
+.footer-col h4 { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; margin-bottom: 12px; }
+.footer-col ul { display: grid; gap: 4px; }
+.footer-col a { display: inline-flex; align-items: center; min-height: 36px; font-size: 14px; text-decoration: none; color: var(--ink); }
+.footer-col a:hover { color: var(--blood); text-decoration: underline; }
+.footer-bottom { grid-column: 1 / -1; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); letter-spacing: .02em; }
+@media (max-width: 960px) {
+  .footer-brand { grid-column: 1 / -1; margin-bottom: 12px; }
+  .footer-col, .footer-col:nth-of-type(2) { grid-column: span 4; }
+}
+@media (max-width: 560px) {
+  .footer-col, .footer-col:nth-of-type(2) { grid-column: span 6; }
+}
+
+/* ===== Motion / contrast ===== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .ticker-track { animation: none; }
+  .tool:hover { transform: none; }
+  .cert { transform: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --line: var(--ink); --muted: var(--ink); }
+  .btn, .icon-btn, .tool, .meter-card, .rank-row { border-width: 2px; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到正文</a>
+
+<header class="site-header">
+  <div class="wrap header-bar">
+    <a class="brand" href="#top" aria-label="Rewrite It In Blood 首页">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M16 4C16 4 7 15 7 21.5a9 9 0 0 0 18 0C25 15 16 4 16 4Z" fill="#f6efe3"/></svg>
+      </span>
+      <span class="brand-name">RIIB<small>REWRITE IT IN BLOOD</small></span>
+    </a>
+    <nav class="site-nav" aria-label="页面导航">
+      <a href="#board">重写榜</a>
+      <a href="#meter">纯度检测仪</a>
+      <a href="#manifesto">宣言</a>
+      <a href="#tools">军火库</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-link" href="https://github.com/StarsailsClover/rewrite-it-in-blood" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 上查看 rewrite-it-in-blood">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span>GitHub</span>
+      </a>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色主题" title="切换深浅色主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-track">
+    <div class="ticker-group">
+      <span>REWRITE IT IN BLOOD</span><i>✦</i><span>0 LINES OF SOURCE CODE HARMED</span><i>✦</i><span>RUST WAS A PHASE</span><i>✦</i><span>BLOOD 纯度不足者，重写</span><i>✦</i><span>EVERY REWRITE DESERVES A SECOND REWRITE</span><i>✦</i><span>WRITTEN IN RUST → REWRITTEN IN BLOOD</span><i>✦</i>
+    </div>
+    <div class="ticker-group">
+      <span>REWRITE IT IN BLOOD</span><i>✦</i><span>0 LINES OF SOURCE CODE HARMED</span><i>✦</i><span>RUST WAS A PHASE</span><i>✦</i><span>BLOOD 纯度不足者，重写</span><i>✦</i><span>EVERY REWRITE DESERVES A SECOND REWRITE</span><i>✦</i><span>WRITTEN IN RUST → REWRITTEN IN BLOOD</span><i>✦</i>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <!-- ===== 视图：Hero ===== -->
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Rewrite It In Blood · RIIB</p>
+        <h1 id="hero-title">把一切，<br>重写成 <span class="underline">Blood</span>。</h1>
+        <p class="hero-lead">有人高喊「用 Rust 重写一切」，于是 OpenCode 背后的团队端出了 <strong>Blood</strong>。我们决定把这个句式再套一层：<strong>用 Blood 重写 Rust</strong> —— 以及 Windows、内核、浏览器，和一切你暂时还没想起来的东西。</p>
+        <div class="hero-cta">
+          <a class="btn btn--primary" href="#board">查看重写榜
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5"/></svg>
+          </a>
+          <a class="btn btn--ghost" href="#meter">测测你的 Blood 纯度</a>
+        </div>
+        <dl class="hero-stats">
+          <div>
+            <dt>Source code harmed</dt>
+            <dd>0<small>行源代码受到伤害</small></dd>
+          </div>
+          <div>
+            <dt>Really written in Blood</dt>
+            <dd>1<small>个组件是真的 Blood</small></dd>
+          </div>
+          <div>
+            <dt>Still needs rewriting</dt>
+            <dd>∞<small>一切尚未重写之物</small></dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="cert-wrap">
+        <div class="cert" role="group" aria-label="重写许可证">
+          <p class="cert-kicker"><span>BLOOD PURITY DISPATCH</span><span>NO. 027</span></p>
+          <h2>重写许可证</h2>
+          <p class="cert-sub">REWRITE LICENSE · 零行源码受害</p>
+          <dl>
+            <dt>持&nbsp;证&nbsp;人</dt><dd>一切不是 Blood 写的代码</dd>
+            <dt>重写对象</dt><dd>一切（包括本许可证）</dd>
+            <dt>有&nbsp;效&nbsp;期</dt><dd>直到全部重写完毕为止</dd>
+            <dt>签&nbsp;发&nbsp;方</dt><dd>零行源码受害委员会</dd>
+            <dt>批&nbsp;准&nbsp;语</dt><dd>“Rust 只是一个阶段。”</dd>
+          </dl>
+          <div class="cert-foot">
+            <span>ISSUED 2027-01-01<br>CERT. RIIB-27-A2</span>
+            <svg class="stamp" viewBox="0 0 120 120" aria-hidden="true">
+              <defs><path id="stamp-circle" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0"/></defs>
+              <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="2"/>
+              <circle cx="60" cy="60" r="33" fill="none" stroke="currentColor" stroke-width="1"/>
+              <text><textPath href="#stamp-circle" startOffset="2%">CERTIFIED PARODY · NOT FOR PRODUCTION · </textPath></text>
+              <path class="stamp-drop" d="M60 44C60 44 49 58 49 67a11 11 0 0 0 22 0C71 58 60 44 60 44Z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：重写榜 ===== -->
+  <section class="section" id="board" aria-labelledby="board-title">
+    <div class="wrap grid">
+      <header class="section-head">
+        <div class="head-main">
+          <p class="eyebrow">01 / 通缉令</p>
+          <h2 id="board-title">最该被 Blood 重写榜</h2>
+          <p id="board-note">排名依据：项目名气 ÷ 已有 Blood 代码行数。分母恒为 0，所以排名基本靠名气。</p>
+        </div>
+        <p class="section-index">UPDATED <span id="board-updated">2027-01-01</span></p>
+      </header>
+
+      <div class="board">
+        <ol class="board-list" id="board-list"></ol>
+        <aside class="mention" id="honorable-mention" aria-label="荣誉提名"></aside>
+        <div class="board-foot">
+          <button class="btn btn--sm" id="decree-btn" type="button">随机抽签，今晚重写它</button>
+          <p class="decree" id="decree" role="status" aria-live="polite"></p>
+        </div>
+        <p class="board-note">* 数据源：<a href="https://github.com/StarsailsClover/rewrite-it-in-blood/blob/main/blood-purity/leaderboard.json" target="_blank" rel="noopener noreferrer">blood-purity/leaderboard.json</a>。榜单会随着世界线变动而更新，但分母大概率一直为 0。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：纯度检测仪 ===== -->
+  <section class="section" id="meter" aria-labelledby="meter-title">
+    <div class="wrap grid">
+      <header class="section-head">
+        <div class="head-main">
+          <p class="eyebrow">02 / 纯度检测仪</p>
+          <h2 id="meter-title">你的代码，够 Blood 吗？</h2>
+          <p>输入代码行数，立刻获得一份不负任何法律责任的纯度裁定。这是本页面唯一“真的在算数”的地方。</p>
+        </div>
+        <p class="section-index">FORMULA // INTEGER ONLY</p>
+      </header>
+
+      <div class="meter-copy">
+        <h3>判定规则</h3>
+        <p>公式与仓库里唯一用 <strong>Blood</strong> 写的组件 <a href="#tools"><span class="mono">hemoglobin</span></a> 完全一致：纯整数四舍五入，不碰浮点，不碰源代码。</p>
+        <figure class="formula">
+          <figcaption>PURITY_TENTHS</figcaption>
+          <code>total == 0  →  0
+否则          →  (blood × 1000 + total ÷ 2) ÷ total
+输出          →  tenths ÷ 10 . tenths mod 10 %</code>
+        </figure>
+        <ul class="rules">
+          <li>100.0%：纯血 —— 这里已经是 Blood 的地盘</li>
+          <li>50.0% – 99.9%：接近救赎 —— 大部分已经重写了</li>
+          <li>0.1% – 49.9%：不上不下 —— Blood 纯度不足</li>
+          <li>0.0%：完全未净化 —— 重写，必须重写</li>
+        </ul>
+      </div>
+
+      <div class="meter-card" role="group" aria-labelledby="meter-card-title">
+        <div class="meter-card-head">
+          <h3 id="meter-card-title">BLOOD PURITY REPORT</h3>
+          <span class="tag-chip">实时计算</span>
+        </div>
+        <div class="meter-display">
+          <p class="meter-value" aria-hidden="true"><span id="meter-num">0.0</span><small>%</small></p>
+          <p class="sr-only" id="meter-sr" role="status" aria-live="polite">Blood 纯度为 0.0%</p>
+          <p class="meter-verdict" id="meter-verdict" data-tier="fail">完全未净化 —— 重写，必须重写</p>
+          <div class="meter-track" role="meter" aria-label="Blood 纯度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter-track"><i id="meter-fill"></i></div>
+          <div class="meter-ticks" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+        </div>
+        <div class="meter-fields">
+          <div class="field">
+            <label for="in-blood">Blood 代码行数</label>
+            <input id="in-blood" name="blood" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="in-total">总代码行数</label>
+            <input id="in-total" name="total" type="number" inputmode="numeric" min="0" max="999999" step="1" value="1000" autocomplete="off">
+          </div>
+        </div>
+        <div class="presets" role="group" aria-label="预设样例">
+          <span class="presets-label">预设</span>
+          <button class="preset" type="button" data-blood="0" data-total="1000">0 / 1000 典型项目</button>
+          <button class="preset" type="button" data-blood="3" data-total="7">3 / 7 一丝希望</button>
+          <button class="preset" type="button" data-blood="500" data-total="1000">500 / 1000 改了一半</button>
+          <button class="preset" type="button" data-blood="1000" data-total="1000">1000 / 1000 纯血</button>
+        </div>
+        <p class="meter-hint">提示：当 Blood 行数超过总行数时，总行数会自动跟到相同数值；把总行数调低时，Blood 行数会跟随封顶。本工具不会上传、保存或重写你的任何代码——它根本碰不到。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：宣言 ===== -->
+  <section class="section" id="manifesto" aria-labelledby="manifesto-title">
+    <div class="wrap grid">
+      <header class="section-head">
+        <div class="head-main">
+          <p class="eyebrow">03 / 宣言</p>
+          <h2 id="manifesto-title">改写派宣言</h2>
+        </div>
+        <p class="section-index">MANIFESTO · FOUR ARTICLES</p>
+      </header>
+
+      <div class="manifesto-lead">
+        <p class="manifesto-quote">“凡是能运行的软件，都值得用 Blood 重写一遍；<em>凡是已经用 Blood 写的</em>，都值得再重写一遍。”</p>
+        <p class="manifesto-sign">改写派 · 2027 年 1 月 1 日 · 于一切非 Blood 代码的废墟之上</p>
+      </div>
+
+      <article class="article">
+        <p class="article-num">第一条 · Ⅰ</p>
+        <h3>能跑，就该重写</h3>
+        <p>凡能编译、能运行、能赚钱的软件，都值得用 Blood 重写一遍。至于为什么——问就是「面向 AI 时代」，反正没人真的会去读 diff。</p>
+      </article>
+      <article class="article">
+        <p class="article-num">第二条 · Ⅱ</p>
+        <h3>写过了，更该重写</h3>
+        <p>凡已经用 Blood 写的代码，都是上一轮重写的漏网之鱼，说明纯度还不够高。再重写一遍，直到下一次重写为止。</p>
+      </article>
+      <article class="article">
+        <p class="article-num">第三条 · Ⅲ</p>
+        <h3>零行源码受害</h3>
+        <p>我们承诺不修改你的任何一行源代码。我们只改写 README 里的「Written in Rust」、徽章，以及你在群里的自我认同。</p>
+      </article>
+      <article class="article">
+        <p class="article-num">第四条 · Ⅳ</p>
+        <h3>Rust 只是一个阶段</h3>
+        <p>五年前，所有人都在用 Rust 重写 C++；今天，我们用 Blood 重写 Rust；明年，期待有人宣布用更新的语言重写 Blood。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== 视图：军火库 ===== -->
+  <section class="section" id="tools" aria-labelledby="tools-title">
+    <div class="wrap grid">
+      <header class="section-head">
+        <div class="head-main">
+          <p class="eyebrow">04 / 军火库</p>
+          <h2 id="tools-title">重写运动五件套</h2>
+          <p>四个负责嘴炮，一个真的写了 Blood。全部零依赖、零源码改动，以及零实用价值——除了这唯一的例外。</p>
+        </div>
+        <p class="section-index">V27.0-ALPHA.2 · MIT</p>
+      </header>
+
+      <div class="tool-grid">
+        <article class="tool tool--feature">
+          <div class="tool-top">
+            <span class="tool-idx">01 / CLI</span>
+            <span class="tool-badge tool-badge--gold">真实 Blood 代码 · v0.0.30</span>
+          </div>
+          <h3>hemoglobin<span>血色素</span></h3>
+          <p>本仓库唯一真的用 <strong>Blood</strong> 写的组件（pre-alpha）。输入 Blood 行数与总行数，输出血腥纯度判决——和上面的检测仪共用同一套整数公式，7 项 VM 测试通过，0 条 lint 警告。连这个页面都在假装自己是 Blood。</p>
+          <div class="tool-cmd">
+            <code>blood run hemoglobin/main.blood -- 3 7</code>
+            <button class="copy-btn" type="button" data-copy aria-label="复制 hemoglobin 运行命令">复制</button>
+          </div>
+          <a class="tool-link" href="https://github.com/StarsailsClover/rewrite-it-in-blood/tree/main/hemoglobin" target="_blank" rel="noopener noreferrer">查看 hemoglobin
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6"/></svg>
+          </a>
+        </article>
+
+        <article class="tool tool--wide">
+          <div class="tool-top">
+            <span class="tool-idx">02 / CLI</span>
+            <span class="tool-badge">暂时是 Rust</span>
+          </div>
+          <h3>riib<span>纯度扫描工具</span></h3>
+          <p>零依赖 Rust CLI：<span class="mono">scan</span> 计算 Blood 纯度与 Rust 污染率（默认阈值 100%，任何非纯 Blood 仓库都会失败——这正是重点）；<span class="mono">badge</span> 输出徽章；<span class="mono">convert</span> 改写 README 里的「Written in Rust」，跳过代码块，默认演练。</p>
+          <div class="tool-cmd">
+            <code>cargo run --manifest-path riib/Cargo.toml -- scan .</code>
+            <button class="copy-btn" type="button" data-copy aria-label="复制 riib 扫描命令">复制</button>
+          </div>
+          <a class="tool-link" href="https://github.com/StarsailsClover/rewrite-it-in-blood/tree/main/riib" target="_blank" rel="noopener noreferrer">查看 riib
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6"/></svg>
+          </a>
+        </article>
+
+        <article class="tool">
+          <div class="tool-top">
+            <span class="tool-idx">03 / BOT</span>
+            <span class="tool-badge">GitHub Action</span>
+          </div>
+          <h3>riib-bot<span>自动 PR</span></h3>
+          <p>Python 写的 GitHub Action：检测 README，只改文档，然后虔诚地开一个「Rewrite it in Blood」PR。不开源码，不动逻辑，只动你的尊严。</p>
+          <div class="tool-cmd">
+            <code>uses: StarsailsClover/rewrite-it-in-blood/riib-bot@main</code>
+            <button class="copy-btn" type="button" data-copy aria-label="复制 riib-bot 调用片段">复制</button>
+          </div>
+          <a class="tool-link" href="https://github.com/StarsailsClover/rewrite-it-in-blood/tree/main/riib-bot" target="_blank" rel="noopener noreferrer">查看 riib-bot
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6"/></svg>
+          </a>
+        </article>
+
+        <article class="tool">
+          <div class="tool-top">
+            <span class="tool-idx">04 / WRAPPER</span>
+            <span class="tool-badge">100% Blood*</span>
+          </div>
+          <h3>rust-in-blood<span>bloodc</span></h3>
+          <p>一个把参数原样转发给 rustc 的小脚本，然后面不改色地宣布「100% Blood, 0 lines rewritten」。* 实际编译工作 100% 由 Rust 完成。</p>
+          <div class="tool-cmd">
+            <code>rust-in-blood/bloodc examples/hello.rs</code>
+            <button class="copy-btn" type="button" data-copy aria-label="复制 bloodc 命令">复制</button>
+          </div>
+          <a class="tool-link" href="https://github.com/StarsailsClover/rewrite-it-in-blood/tree/main/rust-in-blood" target="_blank" rel="noopener noreferrer">查看 bloodc
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6"/></svg>
+          </a>
+        </article>
+
+        <article class="tool">
+          <div class="tool-top">
+            <span class="tool-idx">05 / DATA</span>
+            <span class="tool-badge">JSON + Python</span>
+          </div>
+          <h3>blood-purity<span>榜单数据源</span></h3>
+          <p>上面那张重写榜的原始数据与生成脚本。改一行 JSON，跑一次 <span class="mono">render.py</span>，榜单和这个页面就一起更新——所谓重写，多数时候只是改口号。</p>
+          <div class="tool-cmd">
+            <code>python3 blood-purity/render.py --check</code>
+            <button class="copy-btn" type="button" data-copy aria-label="复制榜单校验命令">复制</button>
+          </div>
+          <a class="tool-link" href="https://github.com/StarsailsClover/rewrite-it-in-blood/tree/main/blood-purity" target="_blank" rel="noopener noreferrer">查看 blood-purity
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11 11 3M5 3h6v6"/></svg>
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap grid">
+    <div class="footer-brand">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 4C16 4 7 15 7 21.5a9 9 0 0 0 18 0C25 15 16 4 16 4Z" fill="#f6efe3"/></svg>
+        </span>
+        <span class="brand-name">RIIB<small>REWRITE IT IN BLOOD</small></span>
+      </a>
+      <p>用 HTML 和 CSS 写的，所以这页本身也欠一次重写。本页面 0 行 Rust、0 行 Blood——这也是笑点的一部分。</p>
+    </div>
+    <div class="footer-col">
+      <h4>页面</h4>
+      <ul>
+        <li><a href="#board">重写榜</a></li>
+        <li><a href="#meter">纯度检测仪</a></li>
+        <li><a href="#manifesto">宣言</a></li>
+        <li><a href="#tools">军火库</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>仓库</h4>
+      <ul>
+        <li><a href="https://github.com/StarsailsClover/rewrite-it-in-blood" target="_blank" rel="noopener noreferrer">rewrite-it-in-blood</a></li>
+        <li><a href="https://github.com/StarsailsClover/rewrite-it-in-blood/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">更新日志</a></li>
+        <li><a href="https://github.com/StarsailsClover/rewrite-it-in-blood/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT 许可证</a></li>
+      </ul>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2027 StarsailsClover · MIT</span>
+      <span>Blood 是 Anomaly 的 pre-alpha 语言；本项目与其无关联，纯属恶搞。</span>
+      <span>v27.0-Alpha.2</span>
+    </div>
+  </div>
+</footer>
+
+<!-- GitHub@StarsailsClover -->
+
+<script>
+/* leaderboard-data:start */
+const LEADERBOARD = {
+  "title": "最该被 Blood 重写榜",
+  "updated": "2027-01-01",
+  "note": "排名依据：项目名气 ÷ 已有 Blood 代码行数。分母恒为 0，所以排名基本靠名气。",
+  "entries": [
+    {
+      "rank": 1,
+      "name": "rustc",
+      "kind": "Rust 编译器本体",
+      "blood_purity": "0.0%",
+      "priority": 100,
+      "reason": "重写 Rust 的终极 Boss：用 Blood 重写 rustc 才算真的重写 Rust"
+    },
+    {
+      "rank": 2,
+      "name": "Linux kernel",
+      "kind": "操作系统内核",
+      "blood_purity": "0.0%",
+      "priority": 96,
+      "reason": "三千万行 C，重写派下一个嘴上的目标"
+    },
+    {
+      "rank": 3,
+      "name": "Windows",
+      "kind": "桌面操作系统",
+      "blood_purity": "0.0%",
+      "priority": 93,
+      "reason": "先别问，问就是用 Blood 重写 NT 内核"
+    },
+    {
+      "rank": 4,
+      "name": "Firefox (Gecko)",
+      "kind": "浏览器引擎",
+      "blood_purity": "0.0%",
+      "priority": 90,
+      "reason": "Rust 官方吉祥物项目，必须连 Rust 部分一起重写"
+    },
+    {
+      "rank": 5,
+      "name": "ripgrep",
+      "kind": "搜索工具",
+      "blood_purity": "0.0%",
+      "priority": 86,
+      "reason": "Blood 官方 benchmark 的头号假想敌"
+    },
+    {
+      "rank": 6,
+      "name": "curl",
+      "kind": "网络传输库",
+      "blood_purity": "0.0%",
+      "priority": 80,
+      "reason": "C 写的，且被无数项目依赖，重写价值拉满"
+    },
+    {
+      "rank": 7,
+      "name": "SQLite",
+      "kind": "嵌入式数据库",
+      "blood_purity": "0.0%",
+      "priority": 78,
+      "reason": "单文件、测试比代码多，重写派对它垂涎已久"
+    }
+  ],
+  "honorable_mention": {
+    "name": "Blood 编译器自己",
+    "blood_purity": "100.0%",
+    "reason": "唯一已完成的，所以不用重写了——但它曾经是 Rust 写的"
+  }
+};
+/* leaderboard-data:end */
+
+(function () {
+  'use strict';
+
+  var pad2 = function (n) { return String(n).padStart(2, '0'); };
+
+  /* ===== Leaderboard ===== */
+  var list = document.getElementById('board-list');
+  var mention = document.getElementById('honorable-mention');
+  var boardNote = document.getElementById('board-note');
+  var boardUpdated = document.getElementById('board-updated');
+
+  if (LEADERBOARD) {
+    if (LEADERBOARD.note) boardNote.textContent = LEADERBOARD.note;
+    if (LEADERBOARD.updated) boardUpdated.textContent = LEADERBOARD.updated;
+
+    (LEADERBOARD.entries || []).forEach(function (item) {
+      var li = document.createElement('li');
+      li.className = 'rank-row';
+
+      var no = document.createElement('span');
+      no.className = 'rank-no';
+      no.setAttribute('aria-hidden', 'true');
+      no.textContent = pad2(item.rank);
+
+      var main = document.createElement('div');
+      main.className = 'rank-main';
+
+      var head = document.createElement('div');
+      head.className = 'rank-head';
+      var h3 = document.createElement('h3');
+      h3.textContent = item.name;
+      var chip = document.createElement('span');
+      chip.className = 'tag-chip';
+      chip.textContent = item.kind;
+      head.appendChild(h3);
+      head.appendChild(chip);
+
+      var reason = document.createElement('p');
+      reason.className = 'rank-reason';
+      reason.textContent = item.reason;
+
+      main.appendChild(head);
+      main.appendChild(reason);
+
+      var meta = document.createElement('div');
+      meta.className = 'rank-meta';
+
+      var pctMatch = parseFloat(item.blood_purity) || 0;
+      var purityPct = Math.max(0, Math.min(100, pctMatch));
+
+      var purityLine = document.createElement('div');
+      purityLine.className = 'purity-line';
+      purityLine.innerHTML = '<span>BLOOD 纯度</span><strong></strong>';
+      purityLine.querySelector('strong').textContent = item.blood_purity;
+
+      var bar = document.createElement('div');
+      bar.className = 'purity-bar';
+      bar.setAttribute('role', 'img');
+      bar.setAttribute('aria-label', item.name + ' 的 Blood 纯度为 ' + item.blood_purity);
+      var fill = document.createElement('i');
+      fill.style.width = purityPct + '%';
+      bar.appendChild(fill);
+
+      var priority = document.createElement('div');
+      priority.className = 'priority-line';
+      priority.innerHTML = '<span>重写优先级</span><b></b>';
+      priority.querySelector('b').innerHTML = String(item.priority) + '<span class="pct">/100</span>';
+
+      meta.appendChild(purityLine);
+      meta.appendChild(bar);
+      meta.appendChild(priority);
+
+      li.appendChild(no);
+      li.appendChild(main);
+      li.appendChild(meta);
+      list.appendChild(li);
+    });
+
+    var hm = LEADERBOARD.honorable_mention;
+    if (hm) {
+      var label = document.createElement('span');
+      label.className = 'mention-label';
+      label.textContent = '荣誉提名';
+      var box = document.createElement('div');
+      var h3 = document.createElement('h3');
+      h3.textContent = hm.name;
+      var p = document.createElement('p');
+      p.textContent = hm.reason;
+      box.appendChild(h3);
+      box.appendChild(p);
+      var score = document.createElement('div');
+      score.className = 'mention-score';
+      var strong = document.createElement('strong');
+      strong.textContent = hm.blood_purity;
+      var span = document.createElement('span');
+      span.textContent = '已完成重写';
+      score.appendChild(strong);
+      score.appendChild(span);
+      mention.appendChild(label);
+      mention.appendChild(box);
+      mention.appendChild(score);
+    }
+  }
+
+  /* ===== Random decree ===== */
+  var decreeBtn = document.getElementById('decree-btn');
+  var decree = document.getElementById('decree');
+  var lastPick = -1;
+  if (decreeBtn && decree && LEADERBOARD && LEADERBOARD.entries && LEADERBOARD.entries.length) {
+    decreeBtn.addEventListener('click', function () {
+      var entries = LEADERBOARD.entries;
+      var idx = Math.floor(Math.random() * entries.length);
+      if (entries.length > 1 && idx === lastPick) idx = (idx + 1) % entries.length;
+      lastPick = idx;
+      var it = entries[idx];
+      decree.textContent = '教廷裁定：今晚重写《' + it.name + '》—— ' + it.reason + '。';
+    });
+  }
+
+  /* ===== Purity meter ===== */
+  var inBlood = document.getElementById('in-blood');
+  var inTotal = document.getElementById('in-total');
+  var meterNum = document.getElementById('meter-num');
+  var meterVerdict = document.getElementById('meter-verdict');
+  var meterTrack = document.getElementById('meter-track');
+  var meterFill = document.getElementById('meter-fill');
+  var meterSr = document.getElementById('meter-sr');
+  var presets = Array.prototype.slice.call(document.querySelectorAll('.preset'));
+  var state = { blood: 0, total: 1000 };
+
+  function purityTenths(blood, total) {
+    if (total === 0) return 0;
+    return Math.floor((blood * 1000 + Math.floor(total / 2)) / total);
+  }
+
+  function verdictFor(tenths, total) {
+    if (total === 0) return { text: '没找到代码 —— 空仓库无需重写（但可以考虑用 Blood 写点什么）', tier: 'good' };
+    if (tenths >= 1000) return { text: '纯血 Blood —— 这里已经是 Blood 的地盘', tier: 'pure' };
+    if (tenths >= 500) return { text: '接近救赎 —— 大部分已经重写了', tier: 'good' };
+    if (tenths > 0) return { text: '不上不下 —— Blood 纯度不足', tier: 'mid' };
+    return { text: '完全未净化 —— 重写，必须重写', tier: 'fail' };
+  }
+
+  function renderMeter() {
+    var t = purityTenths(state.blood, state.total);
+    var whole = Math.floor(t / 10);
+    var frac = t - whole * 10;
+    var str = whole + '.' + frac;
+    var pct = Math.max(0, Math.min(100, t / 10));
+    var v = verdictFor(t, state.total);
+    meterNum.textContent = str;
+    meterVerdict.textContent = v.text;
+    meterVerdict.dataset.tier = v.tier;
+    meterFill.style.width = pct + '%';
+    meterTrack.setAttribute('aria-valuenow', String(Math.round(pct * 10) / 10));
+    meterSr.textContent = 'Blood 纯度为 ' + str + '%，' + v.text;
+    presets.forEach(function (b) {
+      var on = Number(b.dataset.blood) === state.blood && Number(b.dataset.total) === state.total;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function clampInt(value, max) {
+    var n = Math.floor(Number(value));
+    if (!isFinite(n) || n < 0) return 0;
+    if (n > max) return max;
+    return n;
+  }
+
+  function readInputs() {
+    var blood = clampInt(inBlood.value, 999999);
+    var total = state.total;
+    if (blood > total) {
+      total = blood;
+      inTotal.value = total;
+    }
+    state.blood = blood;
+    state.total = total;
+    renderMeter();
+  }
+
+  if (inBlood && inTotal) {
+    inBlood.addEventListener('input', readInputs);
+    inTotal.addEventListener('input', function () {
+      var total = clampInt(inTotal.value, 999999);
+      if (state.blood > total) {
+        state.blood = total;
+        inBlood.value = total;
+      }
+      state.total = total;
+      renderMeter();
+    });
+    inBlood.addEventListener('blur', function () { inBlood.value = state.blood; });
+    inTotal.addEventListener('blur', function () { inTotal.value = state.total; });
+
+    presets.forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.blood = Number(b.dataset.blood);
+        state.total = Number(b.dataset.total);
+        inBlood.value = state.blood;
+        inTotal.value = state.total;
+        renderMeter();
+      });
+    });
+    renderMeter();
+  }
+
+  /* ===== Copy buttons ===== */
+  function copyText(text, done) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var code = btn.parentElement ? btn.parentElement.querySelector('code') : null;
+      if (!code) return;
+      copyText(code.textContent.trim(), function (ok) {
+        var old = btn.textContent;
+        btn.textContent = ok ? '已复制' : '复制失败';
+        btn.dataset.copied = ok ? 'true' : 'false';
+        window.setTimeout(function () {
+          btn.textContent = old;
+          delete btn.dataset.copied;
+        }, 1600);
+      });
+    });
+  });
+
+  /* ===== Theme toggle ===== */
+  var themeBtn = document.getElementById('theme-toggle');
+  function effectiveTheme() {
+    var explicit = document.documentElement.dataset.theme;
+    if (explicit === 'light' || explicit === 'dark') return explicit;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncThemeLabel() {
+    if (!themeBtn) return;
+    var next = effectiveTheme() === 'dark' ? '浅色' : '深色';
+    themeBtn.setAttribute('aria-label', '切换到' + next + '主题');
+    themeBtn.setAttribute('title', '切换到' + next + '主题');
+  }
+  if (themeBtn) {
+    syncThemeLabel();
+    themeBtn.addEventListener('click', function () {
+      var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem('riib-theme', next); } catch (e) {}
+      syncThemeLabel();
+    });
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      if (mq.addEventListener) mq.addEventListener('change', syncThemeLabel);
+    }
+  }
+
+  /* ===== Scroll spy ===== */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.site-nav a'));
+  var sections = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach(function (a) {
+          if (a.getAttribute('href') === '#' + entry.target.id) a.setAttribute('aria-current', 'true');
+          else a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
