@@ -7,9 +7,43 @@ and this project adheres to the BC version scheme (`v{Year}.{Major}-Alpha N`).
 
 ## [Unreleased]
 
+## [v27.0-Alpha.2] — 2027-01-01
+
+### Added
+
+- `hemoglobin/` — the first component that is genuinely written in **Blood**
+  (0.0.30, pre-alpha): a real Blood package (`main.blood`, `package.blood`)
+  that computes purity in tenths of a percent with integer-only rounding and
+  renders the CLI report. Includes 7 VM tests, a `@derive(cli.Command)` entry
+  and bilingual READMEs.
+- `site/` — a single-file, self-contained static site (`index.html`) with the
+  leaderboard, an interactive purity meter, the manifesto and tool links.
+  `site/sync-data.py` keeps the inlined leaderboard JSON in sync with
+  `blood-purity/leaderboard.json` (`--check` gate in `make test`).
+- `.github/workflows/pages.yml` — deploys `site/` to GitHub Pages.
+
+### Changed
+
+- `Makefile`: added `blood` (check + lint + VM tests), `blood-build` and `site`
+  targets; `make test` now also verifies the site data is in sync.
+- `ci.yml`: new `blood` job that installs Blood 0.0.30, runs `blood check`,
+  `blood lint`, `blood test --engine vm`, then builds a native binary with
+  Clang and smoke-tests its output.
+- Version bumped to `27.0.0-alpha.2` (`v27.0-Alpha.2`).
+- Self-scan is no longer 0.0% Blood: the repository is now 7.0% Blood (90 lines
+  in `hemoglobin/main.blood`).
+
 ### Documentation
 
 - Added bilingual READMEs for `blood-purity/` (English and Chinese).
+- Updated root READMEs, component tables, badges and verification records for
+  `hemoglobin/` and `site/`.
+
+### Notes
+
+- Native `blood build` requires Clang 16+, which is not installed on the cloud
+  VM; the package is verified locally through `blood check`, `blood lint` and
+  `blood test --engine vm`, and natively in the `blood` CI job.
 
 ## [v27.0-Alpha.1] — 2027-01-01
 
