@@ -7,6 +7,10 @@ and this project adheres to the BC version scheme (`v{Year}.{Major}-Alpha N`).
 
 ## [Unreleased]
 
+### Documentation
+
+- Added bilingual READMEs for `blood-purity/` (English and Chinese).
+
 ## [v27.0-Alpha.1] — 2027-01-01
 
 ### Added
