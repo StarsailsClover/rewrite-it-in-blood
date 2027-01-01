@@ -1,0 +1,68 @@
+{
+  "title": "最该被 Blood 重写榜",
+  "updated": "2027-01-01",
+  "note": "排名依据：项目名气 ÷ 已有 Blood 代码行数。分母恒为 0，所以排名基本靠名气。",
+  "entries": [
+    {
+      "rank": 1,
+      "name": "rustc",
+      "kind": "Rust 编译器本体",
+      "blood_purity": "0.0%",
+      "priority": 100,
+      "reason": "重写 Rust 的终极 Boss：用 Blood 重写 rustc 才算真的重写 Rust"
+    },
+    {
+      "rank": 2,
+      "name": "Linux kernel",
+      "kind": "操作系统内核",
+      "blood_purity": "0.0%",
+      "priority": 96,
+      "reason": "三千万行 C，重写派下一个嘴上的目标"
+    },
+    {
+      "rank": 3,
+      "name": "Windows",
+      "kind": "桌面操作系统",
+      "blood_purity": "0.0%",
+      "priority": 93,
+      "reason": "先别问，问就是用 Blood 重写 NT 内核"
+    },
+    {
+      "rank": 4,
+      "name": "Firefox (Gecko)",
+      "kind": "浏览器引擎",
+      "blood_purity": "0.0%",
+      "priority": 90,
+      "reason": "Rust 官方吉祥物项目，必须连 Rust 部分一起重写"
+    },
+    {
+      "rank": 5,
+      "name": "ripgrep",
+      "kind": "搜索工具",
+      "blood_purity": "0.0%",
+      "priority": 86,
+      "reason": "Blood 官方 benchmark 的头号假想敌"
+    },
+    {
+      "rank": 6,
+      "name": "curl",
+      "kind": "网络传输库",
+      "blood_purity": "0.0%",
+      "priority": 80,
+      "reason": "C 写的，且被无数项目依赖，重写价值拉满"
+    },
+    {
+      "rank": 7,
+      "name": "SQLite",
+      "kind": "嵌入式数据库",
+      "blood_purity": "0.0%",
+      "priority": 78,
+      "reason": "单文件、测试比代码多，重写派对它垂涎已久"
+    }
+  ],
+  "honorable_mention": {
+    "name": "Blood 编译器自己",
+    "blood_purity": "100.0%",
+    "reason": "唯一已完成的，所以不用重写了——但它曾经是 Rust 写的"
+  }
+}

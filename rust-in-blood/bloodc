@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""bloodc — the 100% Blood(TM) compiler, zero-rewrite edition.
+
+This is a satirical wrapper. It is NOT a Blood compiler. It forwards every
+argument to rustc and prints a few Blood-flavoured progress lines so that the
+"port" looks 100% Blood. Zero lines of Rust were rewritten in the making of
+this port. That is the joke.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+
+BLOOD_VERSION = "0.0.26"
+RUSTC_UPSTREAM = "rustc 1.100.1 (the part that actually compiles your code)"
+
+
+def find_rustc() -> str | None:
+    env = os.environ.get("RUSTC")
+    if env and os.path.exists(env):
+        return env
+    found = shutil.which("rustc")
+    if found:
+        return found
+    candidate = os.path.expanduser("~/.cargo/bin/rustc")
+    if os.path.exists(candidate):
+        return candidate
+    return None
+
+
+USAGE = """bloodc — the 100% Blood compiler (zero-rewrite edition)
+
+usage: bloodc <file.rs> [rustc args...]
+       bloodc --version
+       bloodc --help
+
+note: the Blood part is the logs. The compiler part is rustc.
+      0 lines of Rust were rewritten to bring you this compiler.
+"""
+
+
+def main(argv: list[str]) -> int:
+    if not argv or argv[0] in ("-h", "--help"):
+        print(USAGE.rstrip())
+        return 0
+
+    rustc = find_rustc()
+
+    if argv[0] in ("-V", "--version"):
+        print(f"bloodc {BLOOD_VERSION} (pre-alpha, 100% Blood, 0 lines rewritten)")
+        if rustc:
+            try:
+                upstream = subprocess.run(
+                    [rustc, "--version"], capture_output=True, text=True, timeout=30
+                ).stdout.strip()
+            except Exception:  # noqa: BLE001 - best effort for a joke
+                upstream = RUSTC_UPSTREAM
+            print(f"  upstream: {upstream or RUSTC_UPSTREAM}")
+        else:
+            print("  upstream: (rustc not found — yes, you still need it installed)")
+        return 0
+
+    if not rustc:
+        print(
+            "blood: error: rustc not found. Yes — even the 100% Blood compiler still needs Rust installed.",
+            file=sys.stderr,
+        )
+        return 127
+
+    source = next((a for a in argv if a.endswith(".rs")), None)
+    print("blood: compiling (100% Blood, zero-rewrite port)")
+    if source:
+        print(f"blood:   source      {source}")
+    print("blood:   ownership   inferred without lifetime annotations")
+    print("blood:   services    resolved at compile time (none were harmed)")
+    print("blood:   backend     native + wasm (rustc says hi)")
+
+    proc = subprocess.run([rustc, *argv])
+    if proc.returncode == 0:
+        print("blood: done — 0 lines of Rust were rewritten; tests: 100% of rustc's")
+    else:
+        print(
+            f"blood: failed with rustc exit code {proc.returncode} (still 100% Blood)",
+            file=sys.stderr,
+        )
+    return proc.returncode
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

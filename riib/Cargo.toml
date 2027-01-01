@@ -1,0 +1,15 @@
+[package]
+name = "riib"
+version = "0.1.0"
+edition = "2021"
+description = "Rewrite It In Blood — a Blood purity scanner for projects that have not been rewritten yet"
+license = "MIT"
+
+[[bin]]
+name = "riib"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
