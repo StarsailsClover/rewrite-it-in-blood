@@ -13,3 +13,36 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Verify the rewrite
         run: make test
+
+  blood:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ensure Clang 16+ and lld
+        run: |
+          if ! command -v clang >/dev/null || ! command -v lld >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y clang lld
+          fi
+          clang --version | head -1
+      - name: Install Blood 0.0.30
+        run: |
+          curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh
+          sh install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Check, lint and VM-test the real Blood package
+        run: |
+          export PATH="$HOME/.blood/bin:$PATH"
+          blood --version
+          cd hemoglobin
+          blood check
+          blood lint
+          blood test --engine vm
+      - name: Build native hemoglobin binary and smoke-test it
+        run: |
+          export PATH="$HOME/.blood/bin:$PATH"
+          cd hemoglobin
+          blood build -o hemoglobin-bin
+          out=$(./hemoglobin-bin 3 7)
+          echo "$out"
+          test "$out" = "Blood purity: 42.9% — neither here nor there — Blood purity is insufficient"

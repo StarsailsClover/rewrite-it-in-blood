@@ -1,0 +1,97 @@
+namespace hemoglobin
+
+/// Blood purity in tenths of a percent, rounded to the nearest 0.1%.
+pub fn purity_tenths(blood: u64, total: u64) -> u64 {
+    if total == 0 {
+        0
+    } else {
+        (blood * 1000 + total / 2) / total
+    }
+}
+
+/// The verdict tier for a purity value (tenths of a percent).
+pub fn describe(tenths: u64, total: u64) -> str {
+    if total == 0 {
+        "no code found — empty repos need no rewrite (but consider writing something in Blood)"
+    } else if tenths >= 1000 {
+        "pure Blood — this is Blood territory"
+    } else if tenths >= 500 {
+        "close to redemption — most of it has been rewritten"
+    } else if tenths > 0 {
+        "neither here nor there — Blood purity is insufficient"
+    } else {
+        "completely un-purified — rewrite required"
+    }
+}
+
+/// Renders the one-line report printed by the CLI.
+pub fn render(blood: u64, total: u64) -> str {
+    let t = purity_tenths(blood, total)
+    let msg = describe(t, total)
+    let out = "Blood purity: "
+    std.text.push_u64(mut out, t / 10)
+    out.push(".")
+    std.text.push_u64(mut out, t - (t / 10) * 10)
+    out.push("% — $msg\n")
+    out
+}
+
+/// `hemoglobin BLOOD_LINES TOTAL_LINES`: report the Blood purity of a codebase.
+@derive(cli.Command, Copy)
+pub struct PurityArgs {
+    @cli.Command(positional: true, help: "Non-blank lines written in Blood")
+    blood: u64,
+    @cli.Command(positional: true, help: "Total non-blank code lines")
+    total: u64,
+}
+
+/// The program entry: parse argv, compute purity, print the verdict.
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } {
+    try {
+        let a = cli.parse<PurityArgs>(std.os.args())?
+        std.sys.Stdio.write_out(render(a.blood, a.total))?
+        0
+    } catch {
+        std.sys.IoError { .. } => 1,
+        u => cli.report(u),
+    }
+}
+
+test "renders the report line" {
+    assert render(3, 7) == "Blood purity: 42.9% — neither here nor there — Blood purity is insufficient\n"
+    assert render(10, 10) == "Blood purity: 100.0% — pure Blood — this is Blood territory\n"
+}
+
+test "parses positional arguments" {
+    let a = cli.parse<PurityArgs>(["3", "7"])?
+    assert a.blood == 3
+    assert a.total == 7
+}
+
+test "purity of three in seven" {
+    let t = purity_tenths(3, 7)
+    assert t == 429
+    assert describe(t, 7) == "neither here nor there — Blood purity is insufficient"
+}
+
+test "pure blood" {
+    assert purity_tenths(10, 10) == 1000
+    assert describe(1000, 10) == "pure Blood — this is Blood territory"
+}
+
+test "zero blood fails the spirit of the rewrite" {
+    let t = purity_tenths(0, 100)
+    assert t == 0
+    assert describe(t, 100) == "completely un-purified — rewrite required"
+}
+
+test "empty repo" {
+    assert purity_tenths(0, 0) == 0
+    assert describe(0, 0).starts_with("no code found")
+}
+
+test "rounding to one decimal" {
+    assert purity_tenths(1, 3) == 333
+    assert purity_tenths(2, 3) == 667
+    assert purity_tenths(1, 8) == 125
+}

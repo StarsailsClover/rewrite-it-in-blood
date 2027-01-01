@@ -1,5 +1,7 @@
 /riib/target/
+/hemoglobin/hemoglobin-bin
 purity.svg
 *.pyc
 __pycache__/
 .DS_Store
+.devlogs/
