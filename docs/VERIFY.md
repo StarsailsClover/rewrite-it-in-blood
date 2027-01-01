@@ -19,6 +19,8 @@
 | `hemoglobin` | `blood check` | ✅ ok: check |
 | `hemoglobin` | `blood lint` | ✅ 0 lint findings |
 | `hemoglobin` | `blood test --engine vm` | ✅ 7 passed (listed=0, executed=7, refused=0) |
+| `riib-bot` | Real GitHub Actions run in fixture repo `StarsailsClover/riib-bot-e2e-demo` (run 53164881489 found a PR-body stats bug; fixed in `f67bef4`; run 53165047824 opened PR #2) | ✅ PR #2: only `README.md` changed (+2/−2), code fence and `src/main.rs` untouched; body lists `README.md` + "2 line(s)"; merged (`7bcd0a2`) |
+| `riib-bot` | Re-run on merged fixture (run 53165188561) | ✅ success, log `nothing to rewrite — already pure Blood`, no new PR |
 
 ## Self-scan output (actual)
 
@@ -53,10 +55,17 @@ With the default 100% threshold the self-scan exits 1 (`gate FAILED ... rewrite 
 
 - `hemoglobin` native build (`blood build`, Clang 16+): this VM has no Clang.
   It is covered by the `blood` job in CI (`make blood` locally runs check + lint + VM tests).
-- `riib-bot` opening a real GitHub Actions PR (needs a remote repository,
-  `GITHUB_TOKEN` permissions and `gh`). Detection, rewriting, diff and PR body
-  generation are verified locally.
+- `riib-bot`: end-to-end flow verified in GitHub Actions (fixture:
+  [`StarsailsClover/riib-bot-e2e-demo`](https://github.com/StarsailsClover/riib-bot-e2e-demo)).
+  The first real run (PR #1) exposed that the action called `body` *after*
+  `apply`, so the PR body reported "(nothing)" / "0 line(s)". Fixed in
+  `f67bef4` (compose the body from the pre-rewrite tree, honouring `all-md`);
+  re-run opened PR #2 with the correct stats; merged, and a third run was a
+  clean no-op. The fixture repo requires
+  `can_approve_pull_request_reviews=true` in its Actions workflow permissions.
 - The GitHub Pages deployment is triggered by `.github/workflows/pages.yml`;
-  see the workflow run for the live site status.
+  the account-level custom domain (`starsails.n0th1n3ssd0ma1n.top`) is
+  intermittently unreachable from the user's network, so a doubao-html mirror
+  of the same single-file site is published for direct viewing.
 
 <!-- GitH ub @St arsailsClo ver -->

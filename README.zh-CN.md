@@ -20,7 +20,7 @@ Anomaly（OpenCode 背后的团队）2026 年 12 月开源的 pre-alpha 系统�
 | 子项目 | 它是什么 | 状态 |
 | --- | --- | --- |
 | [`riib/`](./riib/) | 核心 CLI（偏偏用 Rust 写，自带讽刺）：`scan` 算 Blood 纯度、`badge` 发徽章、`convert` 把 README 里的 Rust 改成 Blood | ✅ 可构建、可测试 |
-| [`riib-bot/`](./riib-bot/) | GitHub Action + Python 脚本：检测到 `Written in Rust` 就自动提 PR，只改徽章和文案，不动代码 | ✅ 本地验证通过（开 PR 需 Actions 里的 `gh`） |
+| [`riib-bot/`](./riib-bot/) | GitHub Action + Python 脚本：检测到 `Written in Rust` 就自动提 PR，只改徽章和文案，不动代码 | ✅ 已在 GitHub Actions 端到端实测（[真实 PR](https://github.com/StarsailsClover/riib-bot-e2e-demo/pull/2)） |
 | [`rust-in-blood/`](./rust-in-blood/) | “零改动的 100% 移植”：`bloodc` 把参数原样递给 `rustc`，打印一层 Blood 风格日志，宣称 Rust 编译器已重写完毕 | ✅ 用本机 rustc 编译运行通过 |
 | [`blood-purity/`](./blood-purity/) | “最该被 Blood 重写榜”数据 + Markdown 渲染器 | ✅ |
 | [`hemoglobin/`](./hemoglobin/) | 全仓库唯一真的用 **Blood**（0.0.30）写的组件：输入 Blood 行数与总行数，输出纯度判决 | ✅ 7 项 VM 测试通过，0 条 lint 警告 |
